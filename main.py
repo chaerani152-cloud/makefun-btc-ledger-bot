@@ -133,6 +133,10 @@ def main():
             sys.stdout.flush()
             continue
         asset, t, close = parsed
+        if close <= 0:
+            out(HOLD + "\n")
+            sys.stdout.flush()
+            continue
         state = states.setdefault(asset, AssetState())
         out(state.decide(close, t) + "\n")
         sys.stdout.flush()
