@@ -89,6 +89,7 @@ def ema(previous, value, period):
     return value * k + previous * (1.0 - k)
 
 
+
 class AssetState:
     """Per-asset view: trend, position and any order awaiting its fill."""
 
