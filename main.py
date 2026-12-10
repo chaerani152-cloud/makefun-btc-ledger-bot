@@ -79,13 +79,14 @@ MIN_HOLD = 4
 MAX_POSITIONS = 3
 FEE = 0.997
 HOLD = '{"action":"hold"}'
+FAST_K = 2.0 / (FAST_PERIOD + 1)
+SLOW_K = 2.0 / (SLOW_PERIOD + 1)
 
 
-def ema(previous, value, period):
+def ema(previous, value, k):
     """One exponential-moving-average step on log closes."""
     if previous is None:
         return value
-    k = 2.0 / (period + 1)
     return value * k + previous * (1.0 - k)
 
 
@@ -168,8 +169,8 @@ def decide(ledger, states, asset, t, open_px, close):
     state = states.setdefault(asset, AssetState())
     ledger.settle(asset, state, t, open_px)
     log_close = math.log(close)
-    state.fast = ema(state.fast, log_close, FAST_PERIOD)
-    state.slow = ema(state.slow, log_close, SLOW_PERIOD)
+    state.fast = ema(state.fast, log_close, FAST_K)
+    state.slow = ema(state.slow, log_close, SLOW_K)
     if state.held:
         state.held_candles += 1
         if close > state.peak:
